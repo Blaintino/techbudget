@@ -22,8 +22,11 @@ Bedienung und Aufbau: `README.md`.
 - Wunschliste (2026-12-19): „Projiziertes Budget“ heißt jetzt „Geplanter Rest“ (`geplanterRestIn`). Wünsche
   haben `eingeplant` (Standard `true`, Checkbox in der Liste); nur eingeplante zählen in Summe, geplanten Rest
   und „danach“ (`restNachWuenschen` liefert `null` für nicht eingeplante).
-- Das laufende Jahr kommt immer aus dem heutigen Datum (`heute().year`), am 1.1. startet automatisch das neue
-  Jahr mit `standardBudgetCent`; die Wunschliste rechnet stets gegen das laufende Jahr.
+- Das laufende Jahr kommt immer aus dem heutigen Datum (`heute().year`); die Wunschliste rechnet stets gegen
+  das laufende Jahr.
+- Übertrag (2026-12-19, Wunsch des Nutzers): `restIn(j) = budgetFuer(j) + uebertragIn(j) − ausgegebenIn(j)`,
+  `uebertragIn(j) = restIn(j − 1)` ab `uebertragAb` (Standard 2027), auch negativ. Rekursiv über die Jahre –
+  ein geändertes Budget oder eine Ausgabe in einem alten Jahr wirkt sich also auf alle Folgejahre aus.
 - `.github/workflows/build-apk.yml`: signierte Release-APK aus den Repo-Secrets (gleicher Keystore wie die
   anderen Apps), nur auf `main` mit Secrets ein Release `v<run_number>`. Nie auf Debug-Signatur umstellen,
   Keystore nie einchecken oder neu erzeugen.

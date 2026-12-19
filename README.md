@@ -52,8 +52,10 @@ Standard **2.000 € pro Kalenderjahr**. Über den Stift lässt es sich ändern:
   damit sich deren Rest nicht nachträglich ändert.
 - Haken aus: gilt nur für das laufende Jahr (z. B. einmalig mehr).
 
-Am 1. Januar beginnt automatisch ein neues Jahr mit vollem Budget. Ein
-Übertrag des Rests ins neue Jahr gibt es (noch) nicht.
+Am 1. Januar beginnt automatisch ein neues Jahr. Der Rest des Vorjahres
+wird mitgenommen (ab 2027, 2026 ist das Startjahr): Übriges Geld kommt
+dazu, ein überzogenes Jahr kürzt das nächste. Der Budget-Tab zeigt den
+Übertrag unter dem Balken, der Export als eigene Zeile.
 
 ## Daten
 

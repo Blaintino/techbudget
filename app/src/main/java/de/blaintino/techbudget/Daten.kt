@@ -41,12 +41,23 @@ data class Daten(
     val ausgaben: List<Ausgabe> = emptyList(),
     val wuensche: List<Wunsch> = emptyList(),
     val naechsteId: Long = 1,
+    /** Erstes Jahr, das den Rest des Vorjahres übernimmt (2026 war das Startjahr). */
+    val uebertragAb: Int = 2027,
 ) {
     fun budgetFuer(jahr: Int): Long = budgets[jahr] ?: standardBudgetCent
 
     fun ausgegebenIn(jahr: Int): Long = ausgaben.filter { it.jahr == jahr }.sumOf { it.betragCent }
 
-    fun restIn(jahr: Int): Long = budgetFuer(jahr) - ausgegebenIn(jahr)
+    /**
+     * Rest des Vorjahres, der in [jahr] mitgenommen wird – auch negativ, ein
+     * überzogenes Jahr kürzt also das nächste. Erst ab [uebertragAb] (vorher 0).
+     */
+    fun uebertragIn(jahr: Int): Long = if (jahr >= uebertragAb) restIn(jahr - 1) else 0
+
+    /** Budget des Jahres plus Übertrag aus dem Vorjahr. */
+    fun verfuegbarIn(jahr: Int): Long = budgetFuer(jahr) + uebertragIn(jahr)
+
+    fun restIn(jahr: Int): Long = verfuegbarIn(jahr) - ausgegebenIn(jahr)
 
     /** Summe der eingeplanten Wünsche. */
     fun summeWuensche(): Long = wuensche.filter { it.eingeplant }.sumOf { it.preisCent }

@@ -58,6 +58,13 @@ class ExportTest {
         assertTrue(text.contains("Geplanter Rest      1.950,00 €"))
     }
 
+    @Test fun uebertragImExport() {
+        val d = Daten().mitAusgabe("Laptop", 150_000, heute)
+        val text = Export.alsText(d, LocalDate.of(2027, 1, 2))
+        assertTrue(text.contains("Übertrag aus 2026    500,00 €\n"))
+        assertTrue(text.contains("Rest               2.500,00 €\n"))
+    }
+
     @Test fun leer() {
         val text = Export.alsText(Daten(), heute)
         assertTrue(text.contains("Ausgaben 2026\n=============\n\n(keine Ausgaben)"))

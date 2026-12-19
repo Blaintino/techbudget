@@ -46,8 +46,10 @@ fun BudgetTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
     val daten = speicher.daten
     val jahr = heute().year
     val budget = daten.budgetFuer(jahr)
+    val uebertrag = daten.uebertragIn(jahr)
+    val verfuegbar = daten.verfuegbarIn(jahr)
     val ausgegeben = daten.ausgegebenIn(jahr)
-    val rest = budget - ausgegeben
+    val rest = daten.restIn(jahr)
     var budgetDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(
@@ -81,15 +83,22 @@ fun BudgetTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
                 )
                 Spacer(Modifier.height(12.dp))
                 LinearProgressIndicator(
-                    progress = { if (budget > 0) (ausgegeben.toFloat() / budget).coerceIn(0f, 1f) else 1f },
+                    progress = { if (verfuegbar > 0) (ausgegeben.toFloat() / verfuegbar).coerceIn(0f, 1f) else 1f },
                     modifier = Modifier.fillMaxWidth().height(8.dp),
                     color = restFarbe(rest, MaterialTheme.colorScheme.primary),
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "${Betrag.format(ausgegeben)} von ${Betrag.format(budget)} ausgegeben",
+                    "${Betrag.format(ausgegeben)} von ${Betrag.format(verfuegbar)} ausgegeben",
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                if (uebertrag != 0L) {
+                    Text(
+                        "Budget ${Betrag.format(budget)} " + (if (uebertrag > 0) "+ " else "− ") +
+                            "Übertrag aus ${jahr - 1} ${Betrag.format(kotlin.math.abs(uebertrag))}",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         }
 

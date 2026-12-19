@@ -42,8 +42,9 @@ object Export {
             sb.appendLine()
             sb.append(
                 kennzahlen(
-                    listOf(
+                    listOfNotNull(
                         "Budget" to daten.budgetFuer(jahr),
+                        daten.uebertragIn(jahr).takeIf { it != 0L }?.let { "Übertrag aus ${jahr - 1}" to it },
                         "Ausgegeben" to daten.ausgegebenIn(jahr),
                         "Rest" to daten.restIn(jahr),
                     ),

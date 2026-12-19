@@ -37,6 +37,27 @@ class DatenTest {
         assertEquals(true, d.wuensche.single().eingeplant)
     }
 
+    @Test fun restWirdInsNaechsteJahrUebertragen() {
+        val d = Daten().mitAusgabe("Maus", 50_000, d2026)
+        assertEquals(0L, d.uebertragIn(2026))
+        assertEquals(150_000L, d.uebertragIn(2027))
+        assertEquals(350_000L, d.restIn(2027))
+        // Kette über mehrere Jahre, auch ohne Ausgaben dazwischen
+        assertEquals(550_000L, d.restIn(2028))
+    }
+
+    @Test fun ueberzogenesJahrKuerztDasNaechste() {
+        val d = Daten().mitAusgabe("Laptop", 250_000, d2026).mitAusgabe("Kabel", 1_000, LocalDate.of(2027, 1, 5))
+        assertEquals(-50_000L, d.uebertragIn(2027))
+        assertEquals(149_000L, d.restIn(2027))
+    }
+
+    @Test fun keinUebertragVor2027() {
+        val d = Daten().mitAusgabe("Alt", 1_000, d2025)
+        assertEquals(0L, d.uebertragIn(2026))
+        assertEquals(200_000L, d.restIn(2026))
+    }
+
     @Test fun neuesStandardBudgetFriertVergangeneJahreEin() {
         val d = Daten().mitAusgabe("Alt", 1_000, d2025)
         val neu = d.mitBudget(2026, 250_000, alsStandard = true, vorhandeneJahre = d.jahre(2026))
