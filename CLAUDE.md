@@ -2,7 +2,7 @@
 
 Android-App (Kotlin, Jetpack Compose) für das jährliche Technik-Budget: Ausgaben eintragen, Liste
 bearbeiten, Wunschliste mit projiziertem Budget. Privater Gebrauch auf dem Samsung Galaxy S26 Ultra,
-Installation per Obtainium (Releases `v<N>`). Oberfläche, Texte, Commits und Doku auf Deutsch.
+Installation per Obtainium (öffentliches Repo, Releases `v<N>`). Oberfläche, Texte, Commits und Doku auf Deutsch.
 Bedienung und Aufbau: `README.md`.
 
 - Angelegt am 2026-12-19 als eigenes Repo (wie WLAN-Pause/Quälgeist/Chip/Launcher), Toolchain aus

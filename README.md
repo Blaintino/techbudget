@@ -73,4 +73,5 @@ hinterlegt (gleicher Keystore wie die anderen eigenen Apps):
 `ANDROID_KEY_PASSWORD`. Ohne Secrets entsteht nur eine Debug-APK als
 Artefakt.
 
-Obtainium: Repo-URL `https://github.com/Blaintino/techbudget`.
+Obtainium: Repo-URL `https://github.com/Blaintino/techbudget`, kein Token und
+kein Filter nötig (öffentliches Repo seit 2026-12-19).
