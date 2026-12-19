@@ -15,6 +15,10 @@ Bedienung und Aufbau: `README.md`.
   Standards werden vergangene Jahre mit Ausgaben eingefroren (`mitBudget`), damit deren Rest gleich bleibt.
 - Autofokus in Dialogen braucht die kurze Verzögerung in `TitelFeld` – ohne sie hat das Feld den Fokus,
   aber getippter Text kommt nicht an (im Emulator am 2026-12-19 gesehen).
+- Export (2026-12-19): `Export.alsText()` erzeugt Festbreiten-Tabellen; Spalten werden über `padEnd`/`padStart`
+  ausgerichtet, das funktioniert nur ohne Zeichen doppelter Breite (Emojis/CJK in Titeln verschieben die Spalten).
+  Bewusst nur Export, kein Import. Speichern über die Dateiauswahl (`CreateDocument`, Modus `"wt"`), Teilen als
+  `EXTRA_TEXT` – kein FileProvider nötig.
 - `.github/workflows/build-apk.yml`: signierte Release-APK aus den Repo-Secrets (gleicher Keystore wie die
   anderen Apps), nur auf `main` mit Secrets ein Release `v<run_number>`. Nie auf Debug-Signatur umstellen,
   Keystore nie einchecken oder neu erzeugen.

@@ -46,8 +46,16 @@ fun AusgabenTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
         melden("„${a.titel}“ gelöscht") { speicher.aendern { it.mitWiederhergestellterAusgabe(a) } }
     }
 
+    Column(modifier.fillMaxSize()) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("Ausgaben", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        ExportMenue(speicher, melden)
+    }
     if (daten.ausgaben.isEmpty()) {
-        Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
             Text(
                 "Noch keine Ausgaben. Trag im Tab „Budget“ die erste ein.",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -57,7 +65,7 @@ fun AusgabenTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
         val nachJahr = daten.ausgaben
             .sortedWith(compareByDescending<Ausgabe> { it.datum }.thenByDescending { it.id })
             .groupBy { it.jahr }
-        LazyColumn(modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize()) {
             nachJahr.forEach { (jahr, liste) ->
                 item(key = "jahr-$jahr") {
                     Row(
@@ -92,6 +100,8 @@ fun AusgabenTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
                 }
             }
         }
+    }
+
     }
 
     val bearbeite = daten.ausgaben.firstOrNull { it.id == bearbeiteId }

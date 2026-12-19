@@ -23,6 +23,20 @@ Drei Tabs:
    Liste), Bearbeiten, Nach oben/unten, Löschen. Das Pfeil-Symbol öffnet den
    Link im Browser (fehlendes `https://` wird ergänzt).
 
+### Export
+
+Im Tab **Ausgaben** oben rechts (Download-Symbol):
+
+- *Als .txt-Datei speichern* – Android-Dateiauswahl, Vorschlag
+  `techbudget-<Datum>.txt` (z. B. in Downloads oder Drive).
+- *Als Text teilen* – derselbe Text ans Teilen-Menü (Mail, Notizen …).
+
+Inhalt: pro Jahr (neuestes zuerst) eine Tabelle Datum/Artikel/Betrag mit
+Summe, dazu Budget/Ausgegeben/Rest; danach die Wunschliste mit Kosten,
+Rest danach und Link sowie das projizierte Budget. Spalten sind mit
+Leerzeichen ausgerichtet, also für eine Festbreitenschrift gedacht
+(Editor, Obsidian-Codeblock). UTF-8, nur Export – kein Import.
+
 Beträge: „12,50“, „1.234,56“, „12.5“, „1500“ und „12 €“ gehen. Falsch
 gesetzte Tausenderpunkte („1.5000“) werden abgelehnt.
 
@@ -52,6 +66,8 @@ mit. Eine beschädigte Datei wird nicht überschrieben, sondern als
 - `Daten.kt`: Datenmodell und alle Rechen-/Änderungsfunktionen (rein, ohne
   Android – Unit-Tests in `DatenTest`). Beträge immer in Cent (`Long`).
 - `Betrag.kt`: Eingabe lesen und als „1.234,56 €“ formatieren (`BetragTest`).
+- `Export.kt`: Text-Export mit Festbreiten-Tabellen (`ExportTest`); Menü
+  in `ui/ExportMenue.kt` (`CreateDocument` bzw. `ACTION_SEND`).
 - `Speicher.kt`: hält den Zustand für Compose und schreibt nach jeder
   Änderung atomar (Temp-Datei + Umbenennen).
 - `ui/`: ein Composable pro Tab, gemeinsame Felder in `Gemeinsam.kt`.
