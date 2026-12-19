@@ -1,0 +1,126 @@
+package de.blaintino.techbudget
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.time.LocalDate
+
+/** Eine getätigte Ausgabe. [datum] als ISO-Datum „2026-12-19“. */
+@Serializable
+data class Ausgabe(
+    val id: Long,
+    val titel: String,
+    val betragCent: Long,
+    val datum: String,
+) {
+    val jahr: Int get() = LocalDate.parse(datum).year
+}
+
+/** Ein Eintrag der Wunschliste. [link] darf leer sein. */
+@Serializable
+data class Wunsch(
+    val id: Long,
+    val titel: String,
+    val preisCent: Long,
+    val link: String = "",
+)
+
+/**
+ * Gesamter Zustand der App. Das Budget gilt pro Kalenderjahr: [budgets]
+ * hält abweichend festgelegte Jahre, alle anderen nutzen [standardBudgetCent].
+ * So ändert eine Budgetänderung nie rückwirkend vergangene Jahre, außer man
+ * legt das ausdrücklich für das Jahr fest.
+ */
+@Serializable
+data class Daten(
+    val standardBudgetCent: Long = 200_000,
+    val budgets: Map<Int, Long> = emptyMap(),
+    val ausgaben: List<Ausgabe> = emptyList(),
+    val wuensche: List<Wunsch> = emptyList(),
+    val naechsteId: Long = 1,
+) {
+    fun budgetFuer(jahr: Int): Long = budgets[jahr] ?: standardBudgetCent
+
+    fun ausgegebenIn(jahr: Int): Long = ausgaben.filter { it.jahr == jahr }.sumOf { it.betragCent }
+
+    fun restIn(jahr: Int): Long = budgetFuer(jahr) - ausgegebenIn(jahr)
+
+    fun summeWuensche(): Long = wuensche.sumOf { it.preisCent }
+
+    /** Rest des Jahres, wenn alle Wünsche gekauft würden. */
+    fun projiziertIn(jahr: Int): Long = restIn(jahr) - summeWuensche()
+
+    /** Rest nach jedem Wunsch, wenn die Liste von oben nach unten gekauft wird. */
+    fun restNachWuenschen(jahr: Int): List<Long> {
+        var rest = restIn(jahr)
+        return wuensche.map { rest -= it.preisCent; rest }
+    }
+
+    /** Alle Jahre mit Ausgaben plus das aktuelle, neueste zuerst. */
+    fun jahre(aktuell: Int): List<Int> = (ausgaben.map { it.jahr } + aktuell).distinct().sortedDescending()
+
+    // --- Änderungen (geben immer einen neuen Zustand zurück) ---
+
+    fun mitAusgabe(titel: String, betragCent: Long, datum: LocalDate): Daten = copy(
+        ausgaben = ausgaben + Ausgabe(naechsteId, titel.trim(), betragCent, datum.toString()),
+        naechsteId = naechsteId + 1,
+    )
+
+    fun mitGeaenderterAusgabe(a: Ausgabe): Daten =
+        copy(ausgaben = ausgaben.map { if (it.id == a.id) a.copy(titel = a.titel.trim()) else it })
+
+    fun ohneAusgabe(id: Long): Daten = copy(ausgaben = ausgaben.filterNot { it.id == id })
+
+    /** Für „Rückgängig“: stellt einen gelöschten Eintrag mit derselben ID wieder her. */
+    fun mitWiederhergestellterAusgabe(a: Ausgabe): Daten =
+        if (ausgaben.any { it.id == a.id }) this else copy(ausgaben = ausgaben + a)
+
+    fun mitWunsch(titel: String, preisCent: Long, link: String): Daten = copy(
+        wuensche = wuensche + Wunsch(naechsteId, titel.trim(), preisCent, link.trim()),
+        naechsteId = naechsteId + 1,
+    )
+
+    fun mitGeaendertemWunsch(w: Wunsch): Daten =
+        copy(wuensche = wuensche.map { if (it.id == w.id) w.copy(titel = w.titel.trim(), link = w.link.trim()) else it })
+
+    fun ohneWunsch(id: Long): Daten = copy(wuensche = wuensche.filterNot { it.id == id })
+
+    /** Stellt einen gelöschten Wunsch an seiner alten Position wieder her. */
+    fun mitWiederhergestelltemWunsch(w: Wunsch, position: Int): Daten =
+        if (wuensche.any { it.id == w.id }) this
+        else copy(wuensche = wuensche.toMutableList().apply { add(position.coerceIn(0, size), w) })
+
+    /** Wunsch als gekauft verbuchen: wird zur Ausgabe am [datum] und verlässt die Liste. */
+    fun wunschGekauft(id: Long, datum: LocalDate): Daten {
+        val w = wuensche.firstOrNull { it.id == id } ?: return this
+        return ohneWunsch(id).mitAusgabe(w.titel, w.preisCent, datum)
+    }
+
+    fun verschiebeWunsch(id: Long, richtung: Int): Daten {
+        val i = wuensche.indexOfFirst { it.id == id }
+        val j = i + richtung
+        if (i < 0 || j !in wuensche.indices) return this
+        return copy(wuensche = wuensche.toMutableList().apply { add(j, removeAt(i)) })
+    }
+
+    /**
+     * Neues Budget für [jahr]. Mit [alsStandard] gilt es auch für alle Jahre
+     * ohne eigenes Budget; vergangene Jahre behalten dann ihr bisheriges
+     * Budget, damit sich deren Rest nicht nachträglich ändert.
+     */
+    fun mitBudget(jahr: Int, cent: Long, alsStandard: Boolean, vorhandeneJahre: List<Int>): Daten {
+        if (!alsStandard) return copy(budgets = budgets + (jahr to cent))
+        val eingefroren = vorhandeneJahre.filter { it < jahr && it !in budgets }.associateWith { budgetFuer(it) }
+        return copy(
+            standardBudgetCent = cent,
+            budgets = budgets + eingefroren - jahr,
+        )
+    }
+
+    companion object {
+        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
+
+        fun ausJson(text: String): Daten = json.decodeFromString(serializer(), text)
+    }
+
+    fun alsJson(): String = json.encodeToString(serializer(), this)
+}

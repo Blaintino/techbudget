@@ -1,0 +1,76 @@
+# Techbudget
+
+Android-App für das jährliche Technik-Budget: Käufe schnell eintragen,
+sehen, was noch übrig ist, und eine Wunschliste gegen das Restbudget
+rechnen. Nur für den Eigengebrauch (Samsung Galaxy S26 Ultra, kein
+Play Store), Installation per Obtainium.
+
+## Bedienung
+
+Drei Tabs:
+
+1. **Budget** – verfügbarer Rest im laufenden Jahr (groß), Fortschritts­balken,
+   darunter die Eintragungsmaske (Artikel, Betrag, Datum – Datum ist
+   „heute“ vorbelegt). „Eintragen“ oder Enter im Betragsfeld speichert;
+   die Meldung unten bietet „Rückgängig“. Das Stift-Symbol ändert das Budget.
+2. **Ausgaben** – alle Ausgaben nach Jahr gruppiert (mit Summe und Rest je
+   Jahr). Antippen öffnet Bearbeiten (Artikel, Betrag, Datum, Löschen), der
+   Papierkorb löscht direkt – beides mit „Rückgängig“.
+3. **Wunschliste** – Wünsche mit Kosten und optionalem Link. Oben das
+   **projizierte Budget** (Rest minus alle Wünsche), bei jedem Eintrag
+   „danach …“ = Rest, wenn die Liste von oben nach unten gekauft wird.
+   Menü (⋮): *Gekauft – als Ausgabe eintragen* (heute, verschwindet von der
+   Liste), Bearbeiten, Nach oben/unten, Löschen. Das Pfeil-Symbol öffnet den
+   Link im Browser (fehlendes `https://` wird ergänzt).
+
+Beträge: „12,50“, „1.234,56“, „12.5“, „1500“ und „12 €“ gehen. Falsch
+gesetzte Tausenderpunkte („1.5000“) werden abgelehnt.
+
+### Budget
+
+Standard **2.000 € pro Kalenderjahr**. Über den Stift lässt es sich ändern:
+
+- *Auch für die folgenden Jahre* (Standard an): Der Betrag wird neuer
+  Standard. Vergangene Jahre mit Ausgaben behalten ihr bisheriges Budget,
+  damit sich deren Rest nicht nachträglich ändert.
+- Haken aus: gilt nur für das laufende Jahr (z. B. einmalig mehr).
+
+Am 1. Januar beginnt automatisch ein neues Jahr mit vollem Budget. Ein
+Übertrag des Rests ins neue Jahr gibt es (noch) nicht.
+
+## Daten
+
+Alles liegt lokal in `techbudget.json` im App-Speicher (kein Internet,
+keine Berechtigungen). Android-Backup (`allowBackup`) sichert die Datei
+mit. Eine beschädigte Datei wird nicht überschrieben, sondern als
+`techbudget-defekt-<Zeit>.json` beiseitegelegt.
+
+## Technik
+
+- Kotlin, Jetpack Compose (Material 3, Material-You-Farben),
+  `kotlinx.serialization` für die JSON-Datei. `minSdk` 34, `targetSdk` 37.
+- `Daten.kt`: Datenmodell und alle Rechen-/Änderungsfunktionen (rein, ohne
+  Android – Unit-Tests in `DatenTest`). Beträge immer in Cent (`Long`).
+- `Betrag.kt`: Eingabe lesen und als „1.234,56 €“ formatieren (`BetragTest`).
+- `Speicher.kt`: hält den Zustand für Compose und schreibt nach jeder
+  Änderung atomar (Temp-Datei + Umbenennen).
+- `ui/`: ein Composable pro Tab, gemeinsame Felder in `Gemeinsam.kt`.
+
+## Bauen
+
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+Lokal mit JDK 21 (Android-Studio-JBR als `JAVA_HOME`) und Android-SDK.
+
+## Release und Installation
+
+Jeder Push auf `main` baut per GitHub Actions eine signierte APK und legt
+ein Release `v<Nummer>` an – vorausgesetzt, die Signatur-Secrets sind
+hinterlegt (gleicher Keystore wie die anderen eigenen Apps):
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+`ANDROID_KEY_PASSWORD`. Ohne Secrets entsteht nur eine Debug-APK als
+Artefakt.
+
+Obtainium: Repo-URL `https://github.com/Blaintino/techbudget`.

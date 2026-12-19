@@ -1,0 +1,22 @@
+# Techbudget – Hinweise für Claude Code
+
+Android-App (Kotlin, Jetpack Compose) für das jährliche Technik-Budget: Ausgaben eintragen, Liste
+bearbeiten, Wunschliste mit projiziertem Budget. Privater Gebrauch auf dem Samsung Galaxy S26 Ultra,
+Installation per Obtainium (Releases `v<N>`). Oberfläche, Texte, Commits und Doku auf Deutsch.
+Bedienung und Aufbau: `README.md`.
+
+- Angelegt am 2026-12-19 als eigenes Repo (wie WLAN-Pause/Quälgeist/Chip/Launcher), Toolchain aus
+  `android-vorlage` bzw. `wlan-pause` übernommen: Gradle 9.8, AGP 9.4 mit eingebautem Kotlin (kein
+  `kotlin-android`-Plugin), Versionen in `gradle/libs.versions.toml`, JDK 21 (lokal Android-Studio-JBR).
+- Beträge immer in Cent (`Long`), nie `Double`. Logik gehört in `Daten.kt`/`Betrag.kt` (rein, JVM-testbar),
+  nicht in die Composables. Neue Felder in `Daten`/`Ausgabe`/`Wunsch` mit Standardwert anlegen, damit alte
+  JSON-Dateien weiter lesbar bleiben (`ignoreUnknownKeys` ist an).
+- Budget pro Kalenderjahr: `budgets` (Jahr → Cent) überschreibt `standardBudgetCent`. Beim Ändern des
+  Standards werden vergangene Jahre mit Ausgaben eingefroren (`mitBudget`), damit deren Rest gleich bleibt.
+- Autofokus in Dialogen braucht die kurze Verzögerung in `TitelFeld` – ohne sie hat das Feld den Fokus,
+  aber getippter Text kommt nicht an (im Emulator am 2026-12-19 gesehen).
+- `.github/workflows/build-apk.yml`: signierte Release-APK aus den Repo-Secrets (gleicher Keystore wie die
+  anderen Apps), nur auf `main` mit Secrets ein Release `v<run_number>`. Nie auf Debug-Signatur umstellen,
+  Keystore nie einchecken oder neu erzeugen.
+- Getestet am 2026-12-19 im Emulator (API 37): Eintragen + Rückgängig, Ausgaben bearbeiten/löschen,
+  Wunschliste mit Projektion, „Gekauft“ → Ausgabe, Budget ändern.
