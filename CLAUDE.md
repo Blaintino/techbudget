@@ -3,7 +3,8 @@
 Android-App (Kotlin, Jetpack Compose) für das jährliche Technik-Budget: Ausgaben eintragen, Liste
 bearbeiten, Wunschliste mit geplantem Rest. Privater Gebrauch auf dem Samsung Galaxy S26 Ultra,
 Installation per Obtainium (öffentliches Repo, Releases `v<N>`). Oberfläche, Texte, Commits und Doku auf Deutsch.
-Bedienung und Aufbau: `README.md`.
+Bedienung und Aufbau: `README.md`. Aktueller Stand, Arbeitsablauf (auch Testen ohne Android-SDK) und offene
+Punkte: `docs/UEBERGABE.md`.
 
 - Angelegt am 2026-12-19 als eigenes Repo (wie WLAN-Pause/Quälgeist/Chip/Launcher), Toolchain aus
   `android-vorlage` bzw. `wlan-pause` übernommen: Gradle 9.8, AGP 9.4 mit eingebautem Kotlin (kein
@@ -31,4 +32,5 @@ Bedienung und Aufbau: `README.md`.
   anderen Apps), nur auf `main` mit Secrets ein Release `v<run_number>`. Nie auf Debug-Signatur umstellen,
   Keystore nie einchecken oder neu erzeugen.
 - Getestet am 2026-12-19 im Emulator (API 37): Eintragen + Rückgängig, Ausgaben bearbeiten/löschen,
-  Wunschliste mit Projektion, „Gekauft“ → Ausgabe, Budget ändern.
+  Wunschliste mit Projektion, „Gekauft“ → Ausgabe, Budget ändern. Checkbox „eingeplant“ (v6) und Übertrag (v8)
+  nur per Unit-Tests/CI geprüft, noch nicht im Emulator.
