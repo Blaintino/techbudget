@@ -1,7 +1,7 @@
 # Techbudget – Hinweise für Claude Code
 
 Android-App (Kotlin, Jetpack Compose) für das jährliche Technik-Budget: Ausgaben eintragen, Liste
-bearbeiten, Wunschliste mit projiziertem Budget. Privater Gebrauch auf dem Samsung Galaxy S26 Ultra,
+bearbeiten, Wunschliste mit geplantem Rest. Privater Gebrauch auf dem Samsung Galaxy S26 Ultra,
 Installation per Obtainium (öffentliches Repo, Releases `v<N>`). Oberfläche, Texte, Commits und Doku auf Deutsch.
 Bedienung und Aufbau: `README.md`.
 
@@ -19,6 +19,11 @@ Bedienung und Aufbau: `README.md`.
   ausgerichtet, das funktioniert nur ohne Zeichen doppelter Breite (Emojis/CJK in Titeln verschieben die Spalten).
   Bewusst nur Export, kein Import. Speichern über die Dateiauswahl (`CreateDocument`, Modus `"wt"`), Teilen als
   `EXTRA_TEXT` – kein FileProvider nötig.
+- Wunschliste (2026-12-19): „Projiziertes Budget“ heißt jetzt „Geplanter Rest“ (`geplanterRestIn`). Wünsche
+  haben `eingeplant` (Standard `true`, Checkbox in der Liste); nur eingeplante zählen in Summe, geplanten Rest
+  und „danach“ (`restNachWuenschen` liefert `null` für nicht eingeplante).
+- Das laufende Jahr kommt immer aus dem heutigen Datum (`heute().year`), am 1.1. startet automatisch das neue
+  Jahr mit `standardBudgetCent`; die Wunschliste rechnet stets gegen das laufende Jahr.
 - `.github/workflows/build-apk.yml`: signierte Release-APK aus den Repo-Secrets (gleicher Keystore wie die
   anderen Apps), nur auf `main` mit Secrets ein Release `v<run_number>`. Nie auf Debug-Signatur umstellen,
   Keystore nie einchecken oder neu erzeugen.

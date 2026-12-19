@@ -63,9 +63,15 @@ object Export {
                     kopf = listOf("Nr", "Artikel", "Kosten", "Rest danach", "Link"),
                     rechts = setOf(0, 2, 3),
                     zeilen = daten.wuensche.mapIndexed { i, w ->
-                        listOf("${i + 1}", w.titel, Betrag.format(w.preisCent), Betrag.format(danach[i]), w.link)
+                        listOf(
+                            "${i + 1}",
+                            w.titel,
+                            Betrag.format(w.preisCent),
+                            danach[i]?.let { Betrag.format(it) } ?: "nicht eingeplant",
+                            w.link,
+                        )
                     },
-                    fuss = listOf("", "Summe", Betrag.format(daten.summeWuensche()), "", ""),
+                    fuss = listOf("", "Summe eingeplant", Betrag.format(daten.summeWuensche()), "", ""),
                 ),
             )
             sb.appendLine()
@@ -73,8 +79,8 @@ object Export {
                 kennzahlen(
                     listOf(
                         "Verfügbar $aktuell" to daten.restIn(aktuell),
-                        "Wünsche" to daten.summeWuensche(),
-                        "Projiziertes Budget" to daten.projiziertIn(aktuell),
+                        "Wünsche eingeplant" to daten.summeWuensche(),
+                        "Geplanter Rest" to daten.geplanterRestIn(aktuell),
                     ),
                 ),
             )

@@ -15,13 +15,17 @@ data class Ausgabe(
     val jahr: Int get() = LocalDate.parse(datum).year
 }
 
-/** Ein Eintrag der Wunschliste. [link] darf leer sein. */
+/**
+ * Ein Eintrag der Wunschliste. [link] darf leer sein. Nur [eingeplant]e
+ * Wünsche zählen in den geplanten Rest; abgewählte bleiben auf der Liste.
+ */
 @Serializable
 data class Wunsch(
     val id: Long,
     val titel: String,
     val preisCent: Long,
     val link: String = "",
+    val eingeplant: Boolean = true,
 )
 
 /**
@@ -44,15 +48,19 @@ data class Daten(
 
     fun restIn(jahr: Int): Long = budgetFuer(jahr) - ausgegebenIn(jahr)
 
-    fun summeWuensche(): Long = wuensche.sumOf { it.preisCent }
+    /** Summe der eingeplanten Wünsche. */
+    fun summeWuensche(): Long = wuensche.filter { it.eingeplant }.sumOf { it.preisCent }
 
-    /** Rest des Jahres, wenn alle Wünsche gekauft würden. */
-    fun projiziertIn(jahr: Int): Long = restIn(jahr) - summeWuensche()
+    /** Geplanter Rest: Rest des Jahres, wenn alle eingeplanten Wünsche gekauft würden. */
+    fun geplanterRestIn(jahr: Int): Long = restIn(jahr) - summeWuensche()
 
-    /** Rest nach jedem Wunsch, wenn die Liste von oben nach unten gekauft wird. */
-    fun restNachWuenschen(jahr: Int): List<Long> {
+    /**
+     * Rest nach jedem Wunsch, wenn die eingeplanten Wünsche von oben nach
+     * unten gekauft werden; `null` für nicht eingeplante.
+     */
+    fun restNachWuenschen(jahr: Int): List<Long?> {
         var rest = restIn(jahr)
-        return wuensche.map { rest -= it.preisCent; rest }
+        return wuensche.map { if (it.eingeplant) { rest -= it.preisCent; rest } else null }
     }
 
     /** Alle Jahre mit Ausgaben plus das aktuelle, neueste zuerst. */
@@ -81,6 +89,9 @@ data class Daten(
 
     fun mitGeaendertemWunsch(w: Wunsch): Daten =
         copy(wuensche = wuensche.map { if (it.id == w.id) w.copy(titel = w.titel.trim(), link = w.link.trim()) else it })
+
+    fun mitEingeplant(id: Long, eingeplant: Boolean): Daten =
+        copy(wuensche = wuensche.map { if (it.id == id) it.copy(eingeplant = eingeplant) else it })
 
     fun ohneWunsch(id: Long): Daten = copy(wuensche = wuensche.filterNot { it.id == id })
 

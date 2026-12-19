@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -42,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -66,7 +68,7 @@ fun WunschlisteTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
     val daten = speicher.daten
     val jahr = heute().year
     val rest = daten.restIn(jahr)
-    val projiziert = daten.projiziertIn(jahr)
+    val geplant = daten.geplanterRestIn(jahr)
     val restDanach = daten.restNachWuenschen(jahr)
     val context = LocalContext.current
     // null = kein Dialog, -1 = neuer Wunsch, sonst ID des bearbeiteten Wunsches
@@ -88,16 +90,16 @@ fun WunschlisteTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                 ) {
                     Column(Modifier.padding(20.dp)) {
-                        Text("Projiziertes Budget $jahr", style = MaterialTheme.typography.titleMedium)
+                        Text("Geplanter Rest $jahr", style = MaterialTheme.typography.titleMedium)
                         Text(
-                            Betrag.format(projiziert),
+                            Betrag.format(geplant),
                             style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold,
-                            color = restFarbe(projiziert, MaterialTheme.colorScheme.onSecondaryContainer),
+                            color = restFarbe(geplant, MaterialTheme.colorScheme.onSecondaryContainer),
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Verfügbar ${Betrag.format(rest)} − Wünsche ${Betrag.format(daten.summeWuensche())}",
+                            "Verfügbar ${Betrag.format(rest)} − eingeplant ${Betrag.format(daten.summeWuensche())}",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
@@ -114,17 +116,28 @@ fun WunschlisteTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
             }
             itemsIndexed(daten.wuensche, key = { _, w -> w.id }) { i, w ->
                 var menue by remember { mutableStateOf(false) }
+                val danach = restDanach[i]
+                // Abgewählte Wünsche gedimmt; Checkbox und Menü bleiben voll sichtbar.
+                val dimmen = Modifier.alpha(if (w.eingeplant) 1f else 0.5f)
                 ListItem(
-                    headlineContent = { Text(w.titel, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    supportingContent = {
-                        Text(
-                            "danach ${Betrag.format(restDanach[i])}",
-                            color = restFarbe(restDanach[i], MaterialTheme.colorScheme.onSurfaceVariant),
+                    leadingContent = {
+                        Checkbox(
+                            checked = w.eingeplant,
+                            onCheckedChange = { an -> speicher.aendern { it.mitEingeplant(w.id, an) } },
                         )
+                    },
+                    headlineContent = {
+                        Text(w.titel, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = dimmen)
+                    },
+                    supportingContent = {
+                        if (danach != null) Text(
+                            "danach ${Betrag.format(danach)}",
+                            color = restFarbe(danach, MaterialTheme.colorScheme.onSurfaceVariant),
+                        ) else Text("nicht eingeplant", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     },
                     trailingContent = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(Betrag.format(w.preisCent), style = MaterialTheme.typography.bodyLarge)
+                            Text(Betrag.format(w.preisCent), style = MaterialTheme.typography.bodyLarge, modifier = dimmen)
                             if (w.link.isNotBlank()) {
                                 IconButton(onClick = { oeffnen(w) }) {
                                     Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Link öffnen")

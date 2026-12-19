@@ -20,8 +20,21 @@ class DatenTest {
         val d = Daten().mitAusgabe("Maus", 5_000, d2026)
             .mitWunsch("Monitor", 30_000, "")
             .mitWunsch("Tastatur", 10_000, "x.de")
-        assertEquals(155_000L, d.projiziertIn(2026))
+        assertEquals(155_000L, d.geplanterRestIn(2026))
         assertEquals(listOf(165_000L, 155_000L), d.restNachWuenschen(2026))
+    }
+
+    @Test fun abgewaehlteWuenscheZaehlenNicht() {
+        val d = Daten().mitWunsch("Monitor", 30_000, "").mitWunsch("Tastatur", 10_000, "").mitWunsch("Maus", 5_000, "")
+        val ohne = d.mitEingeplant(d.wuensche[1].id, false)
+        assertEquals(165_000L, ohne.geplanterRestIn(2026))
+        assertEquals(listOf(170_000L, null, 165_000L), ohne.restNachWuenschen(2026))
+        assertEquals(d, ohne.mitEingeplant(d.wuensche[1].id, true))
+    }
+
+    @Test fun alterWunschOhneFeldIstEingeplant() {
+        val d = Daten.ausJson("""{"wuensche": [{"id": 1, "titel": "A", "preisCent": 100}]}""")
+        assertEquals(true, d.wuensche.single().eingeplant)
     }
 
     @Test fun neuesStandardBudgetFriertVergangeneJahreEin() {

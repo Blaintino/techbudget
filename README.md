@@ -16,9 +16,12 @@ Drei Tabs:
 2. **Ausgaben** – alle Ausgaben nach Jahr gruppiert (mit Summe und Rest je
    Jahr). Antippen öffnet Bearbeiten (Artikel, Betrag, Datum, Löschen), der
    Papierkorb löscht direkt – beides mit „Rückgängig“.
-3. **Wunschliste** – Wünsche mit Kosten und optionalem Link. Oben das
-   **projizierte Budget** (Rest minus alle Wünsche), bei jedem Eintrag
-   „danach …“ = Rest, wenn die Liste von oben nach unten gekauft wird.
+3. **Wunschliste** – Wünsche mit Kosten und optionalem Link. Oben der
+   **geplante Rest** (Rest minus alle eingeplanten Wünsche), bei jedem
+   Eintrag „danach …“ = Rest, wenn die eingeplanten Wünsche von oben nach
+   unten gekauft werden. Die Checkbox links plant einen Wunsch ein oder aus;
+   abgewählte bleiben (gedimmt, „nicht eingeplant“) auf der Liste, zählen
+   aber nicht mit. Neue Wünsche sind eingeplant.
    Menü (⋮): *Gekauft – als Ausgabe eintragen* (heute, verschwindet von der
    Liste), Bearbeiten, Nach oben/unten, Löschen. Das Pfeil-Symbol öffnet den
    Link im Browser (fehlendes `https://` wird ergänzt).
@@ -33,7 +36,7 @@ Im Tab **Ausgaben** oben rechts (Download-Symbol):
 
 Inhalt: pro Jahr (neuestes zuerst) eine Tabelle Datum/Artikel/Betrag mit
 Summe, dazu Budget/Ausgegeben/Rest; danach die Wunschliste mit Kosten,
-Rest danach und Link sowie das projizierte Budget. Spalten sind mit
+Rest danach (bzw. „nicht eingeplant“) und Link sowie der geplante Rest. Spalten sind mit
 Leerzeichen ausgerichtet, also für eine Festbreitenschrift gedacht
 (Editor, Obsidian-Codeblock). UTF-8, nur Export – kein Import.
 

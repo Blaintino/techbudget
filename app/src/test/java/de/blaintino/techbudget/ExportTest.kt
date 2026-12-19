@@ -46,8 +46,16 @@ class ExportTest {
         assertTrue(text.contains("01.12.2026  Steam Deck  569,00 €\n"))
         assertTrue(text.contains("Rest        1.431,00 €"))
         assertTrue(text.contains("Rest        1.950,01 €"))
-        assertTrue(text.contains(" 1  Monitor 4K  1.899,00 €    −468,00 €  geizhals.de\n"))
-        assertTrue(text.contains("Projiziertes Budget   −468,00 €"))
+        assertTrue(text.contains(" 1  Monitor 4K        1.899,00 €    −468,00 €  geizhals.de\n"))
+        assertTrue(text.contains("Geplanter Rest       −468,00 €"))
+    }
+
+    @Test fun abgewaehlterWunsch() {
+        val d = Daten().mitWunsch("Monitor", 30_000, "").mitWunsch("Maus", 5_000, "")
+        val text = Export.alsText(d.mitEingeplant(d.wuensche[0].id, false), heute)
+        assertTrue(text.contains(" 1  Monitor           300,00 €  nicht eingeplant\n"))
+        assertTrue(text.contains(" 2  Maus               50,00 €        1.950,00 €\n"))
+        assertTrue(text.contains("Geplanter Rest      1.950,00 €"))
     }
 
     @Test fun leer() {
