@@ -81,13 +81,14 @@ fun BetragFeld(
     imeAction: ImeAction = ImeAction.Done,
     fertig: () -> Unit = {},
     modifier: Modifier = Modifier.fillMaxWidth(),
+    suffix: String = "€",
 ) {
     val ungueltig = wert.isNotBlank() && Betrag.parse(wert).let { it == null || it <= 0 }
     OutlinedTextField(
         value = wert,
         onValueChange = aendern,
         label = { Text(label) },
-        suffix = { Text("€") },
+        suffix = { Text(suffix) },
         singleLine = true,
         isError = ungueltig,
         supportingText = if (ungueltig) ({ Text("Kein gültiger Betrag") }) else null,

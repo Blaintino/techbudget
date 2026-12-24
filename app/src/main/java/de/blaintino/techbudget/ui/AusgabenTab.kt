@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.blaintino.techbudget.Ausgabe
 import de.blaintino.techbudget.Betrag
+import de.blaintino.techbudget.Waehrung
 import de.blaintino.techbudget.Melden
 import de.blaintino.techbudget.Speicher
 import java.time.LocalDate
@@ -85,7 +86,9 @@ fun AusgabenTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
                 items(liste, key = { it.id }) { a ->
                     ListItem(
                         headlineContent = { Text(a.titel, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(datumText(a.datum)) },
+                        supportingContent = {
+                            Text(datumText(a.datum) + (a.fremd?.let { " · ${Waehrung.format(it)}" } ?: ""))
+                        },
                         trailingContent = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(Betrag.format(a.betragCent), style = MaterialTheme.typography.bodyLarge)
@@ -144,6 +147,14 @@ private fun AusgabeDialog(
                 TitelFeld(titel, { titel = it })
                 BetragFeld(betrag, { betrag = it }, fertig = speichernWennBereit)
                 DatumFeld(LocalDate.parse(datumIso), { datumIso = it.toString() })
+                ausgabe.fremd?.let { f ->
+                    Text(
+                        "Bezahlt: ${Waehrung.format(f)} (1 € = ${Waehrung.kursText(f.kurs)} ${f.waehrung}, " +
+                            "EZB ${datumText(f.stand)}). Wird der Betrag geändert, entfällt diese Angabe.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
         confirmButton = { TextButton(onClick = speichernWennBereit, enabled = bereit) { Text("Speichern") } },

@@ -1,6 +1,7 @@
 package de.blaintino.techbudget.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,11 +23,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -37,6 +43,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.blaintino.techbudget.Betrag
+import de.blaintino.techbudget.Fremdbetrag
+import de.blaintino.techbudget.KursLader
+import de.blaintino.techbudget.Kurse
+import de.blaintino.techbudget.Waehrung
 import de.blaintino.techbudget.Melden
 import de.blaintino.techbudget.Speicher
 import java.time.LocalDate
@@ -103,10 +113,14 @@ fun BudgetTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
         }
 
         // --- Eintragen ---
-        Eintragsmaske { titel, cent, datum ->
-            speicher.aendern { it.mitAusgabe(titel, cent, datum) }
+        Eintragsmaske(
+            kurse = daten.kurse,
+            kurseGeladen = { k -> speicher.aendern { it.mitKursen(k) } },
+        ) { titel, cent, datum, fremd ->
+            speicher.aendern { it.mitAusgabe(titel, cent, datum, fremd) }
             val neu = speicher.daten.ausgaben.last()
-            melden("„${neu.titel}“ eingetragen") { speicher.aendern { it.ohneAusgabe(neu.id) } }
+            val info = if (fremd != null) " (${Betrag.format(cent)})" else ""
+            melden("„${neu.titel}“ eingetragen$info") { speicher.aendern { it.ohneAusgabe(neu.id) } }
         }
 
         // --- Zuletzt ---
@@ -145,21 +159,60 @@ fun BudgetTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
     }
 }
 
+/**
+ * Eingabe einer Ausgabe, wahlweise in Fremdwährung: Dann wird mit dem
+ * EZB-Kurs in Euro umgerechnet; die Kurse werden höchstens einmal am Tag
+ * geladen und sonst aus dem Zwischenspeicher genommen.
+ */
 @Composable
-private fun Eintragsmaske(eintragen: (String, Long, LocalDate) -> Unit) {
+private fun Eintragsmaske(
+    kurse: Kurse?,
+    kurseGeladen: (Kurse) -> Unit,
+    eintragen: (String, Long, LocalDate, Fremdbetrag?) -> Unit,
+) {
     var titel by rememberSaveable { mutableStateOf("") }
     var betrag by rememberSaveable { mutableStateOf("") }
     var datumIso by rememberSaveable { mutableStateOf(heute().toString()) }
+    var waehrung by rememberSaveable { mutableStateOf("EUR") }
+    var laedt by remember { mutableStateOf(false) }
+    var ladefehler by remember { mutableStateOf(false) }
+    var versuch by remember { mutableStateOf(0) }
     val fokus = LocalFocusManager.current
-    val cent = gueltigerBetrag(betrag)
-    val bereit = titel.isNotBlank() && cent != null
+    val fremdEingabe = waehrung != "EUR"
+
+    LaunchedEffect(fremdEingabe, versuch) {
+        if (!fremdEingabe || Waehrung.aktuell(kurse, heute())) return@LaunchedEffect
+        laedt = true
+        ladefehler = false
+        try {
+            kurseGeladen(KursLader.laden(heute()))
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            ladefehler = true
+        } finally {
+            laedt = false
+        }
+    }
+
+    val eingabeCent = gueltigerBetrag(betrag)
+    val kurs = if (fremdEingabe) kurse?.proEuro?.get(waehrung) else null
+    val cent = when {
+        eingabeCent == null -> null
+        !fremdEingabe -> eingabeCent
+        kurs != null -> Waehrung.inEuroCent(eingabeCent, kurs)
+        else -> null
+    }
+    val bereit = titel.isNotBlank() && cent != null && cent > 0
 
     fun absenden() {
         if (!bereit) return
-        eintragen(titel, cent!!, LocalDate.parse(datumIso))
+        val fremd = if (fremdEingabe && kurs != null && kurse != null)
+            Fremdbetrag(eingabeCent!!, waehrung, kurs, kurse.stand) else null
+        eintragen(titel, cent!!, LocalDate.parse(datumIso), fremd)
         titel = ""
         betrag = ""
         datumIso = heute().toString()
+        waehrung = "EUR"
         fokus.clearFocus()
     }
 
@@ -167,7 +220,34 @@ private fun Eintragsmaske(eintragen: (String, Long, LocalDate) -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Neue Ausgabe", style = MaterialTheme.typography.titleMedium)
             TitelFeld(titel, { titel = it })
-            BetragFeld(betrag, { betrag = it }, fertig = ::absenden)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BetragFeld(
+                    betrag, { betrag = it }, fertig = ::absenden,
+                    suffix = if (fremdEingabe) waehrung else "€",
+                    modifier = Modifier.weight(1f),
+                )
+                WaehrungsAuswahl(waehrung, Waehrung.auswahl(kurse)) { waehrung = it }
+            }
+            if (fremdEingabe) {
+                val hinweis = when {
+                    kurs != null && kurse != null -> buildString {
+                        if (cent != null) append("≈ ${Betrag.format(cent)} · ")
+                        append("1 € = ${Waehrung.kursText(kurs)} $waehrung (EZB ${datumText(kurse.stand)})")
+                    }
+                    laedt -> "EZB-Kurse werden geladen …"
+                    kurse != null -> "Kein EZB-Kurs für $waehrung"
+                    else -> "EZB-Kurse konnten nicht geladen werden"
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        hinweis,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (ladefehler && !laedt) TextButton(onClick = { versuch++ }) { Text("Erneut laden") }
+                }
+            }
             DatumFeld(LocalDate.parse(datumIso), { datumIso = it.toString() })
             Button(onClick = ::absenden, enabled = bereit, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Add, contentDescription = null)
@@ -213,4 +293,20 @@ private fun BudgetDialog(
         },
         dismissButton = { TextButton(onClick = schliessen) { Text("Abbrechen") } },
     )
+}
+
+@Composable
+private fun WaehrungsAuswahl(aktuell: String, auswahl: List<String>, waehlen: (String) -> Unit) {
+    var offen by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { offen = true }) { Text(aktuell) }
+        DropdownMenu(expanded = offen, onDismissRequest = { offen = false }) {
+            auswahl.forEach { code ->
+                DropdownMenuItem(text = { Text(code) }, onClick = {
+                    offen = false
+                    waehlen(code)
+                })
+            }
+        }
+    }
 }

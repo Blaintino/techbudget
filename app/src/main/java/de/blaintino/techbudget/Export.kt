@@ -33,7 +33,11 @@ object Export {
                         kopf = listOf("Datum", "Artikel", "Betrag"),
                         rechts = setOf(2),
                         zeilen = liste.map {
-                            listOf(LocalDate.parse(it.datum).format(DATUM), it.titel, Betrag.format(it.betragCent))
+                            listOf(
+                                LocalDate.parse(it.datum).format(DATUM),
+                                it.titel + (it.fremd?.let { f -> " (${Waehrung.format(f)})" } ?: ""),
+                                Betrag.format(it.betragCent),
+                            )
                         },
                         fuss = listOf("", "Summe", Betrag.format(daten.ausgegebenIn(jahr))),
                     ),

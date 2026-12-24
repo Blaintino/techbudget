@@ -7,8 +7,8 @@ Diese Datei fasst den aktuellen Stand, den Arbeitsablauf und offene Punkte zusam
 ## Kurz: Was ist das?
 
 Private Android-App (Kotlin, Jetpack Compose, Material 3) für das jährliche Technik-Budget
-eines einzelnen Nutzers (Samsung Galaxy S26 Ultra). Kein Server, kein Internet, keine
-Berechtigungen. Alle Daten liegen in einer JSON-Datei im App-Speicher. Die Installation läuft
+eines einzelnen Nutzers (Samsung Galaxy S26 Ultra). Kein Server; einzige Berechtigung ist
+Internet für die EZB-Wechselkurse. Alle Daten liegen in einer JSON-Datei im App-Speicher. Die Installation läuft
 über Obtainium aus den GitHub-Releases von `Blaintino/techbudget` (öffentliches Repo).
 Oberfläche, Commits und Doku sind auf Deutsch.
 
@@ -22,6 +22,7 @@ Oberfläche, Commits und Doku sind auf Deutsch.
 | Export als .txt (Dateiauswahl) bzw. Teilen als Text | fertig | vor v6 |
 | Wunschliste: Checkbox „eingeplant“, Karte heißt „Geplanter Rest“ | fertig, **nicht im Emulator getestet** | v6 |
 | Übertrag des Vorjahresrests ins neue Jahr (ab 2027, auch negativ) | fertig, **nicht im Emulator getestet** | v8 |
+| Fremdwährung beim Eintragen (EZB-Kurse, Umrechnung in €) | fertig, **nicht im Emulator getestet** | siehe Git-Log |
 
 Die Releases v6 und v8 sind per Unit-Tests und CI-Build (Tests, Lint, signierte APK) geprüft,
 aber nicht auf einem Gerät oder Emulator angeschaut. Die Lücken bei den Release-Nummern
@@ -56,12 +57,14 @@ app/src/main/java/de/blaintino/techbudget/
   Daten.kt        Datenmodell + alle Rechen-/Änderungsfunktionen (rein, ohne Android)
   Betrag.kt       Eingabe parsen („1.234,56“, „12.5“, „12 €“) und formatieren
   Export.kt       Text-Export mit Festbreiten-Tabellen
+  Waehrung.kt     EZB-Kurse lesen, Fremdbetrag → Euro-Cent (BigDecimal)
+  KursLader.kt    lädt die EZB-Datei (HttpURLConnection, Dispatchers.IO)
   Speicher.kt     Compose-State + atomares Schreiben von techbudget.json
   MainActivity.kt Scaffold mit drei Tabs, Snackbar-„Melden“ mit Rückgängig
   ui/BudgetTab.kt, AusgabenTab.kt, WunschlisteTab.kt, ExportMenue.kt
   ui/Gemeinsam.kt gemeinsame Felder (TitelFeld mit Autofokus-Verzögerung, BetragFeld, DatumFeld)
 app/src/test/java/de/blaintino/techbudget/
-  DatenTest.kt, BetragTest.kt, ExportTest.kt   (46 Tests, Stand v8)
+  DatenTest.kt, BetragTest.kt, ExportTest.kt, WaehrungTest.kt   (56 Tests)
 ```
 
 Grundsatz: Logik gehört in `Daten.kt`, `Betrag.kt` und `Export.kt` und bekommt dort Tests.
@@ -103,7 +106,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 sourceSets {
-    main { kotlin.setSrcDirs(listOf("src")) }   // src/ enthält Symlinks auf Daten.kt, Betrag.kt, Export.kt
+    main { kotlin.setSrcDirs(listOf("src")) }   // src/ enthält Symlinks auf Daten.kt, Betrag.kt, Export.kt, Waehrung.kt
     test { kotlin.setSrcDirs(listOf("<repo>/app/src/test/java")) }
 }
 ```
@@ -127,4 +130,6 @@ statt die Abstände zu raten.
 - Vergangene Jahre lassen sich in der Oberfläche nicht direkt mit einem Budget versehen, der
   Stift wirkt nur auf das laufende Jahr. Bisher war das nicht nötig.
 - Emojis oder CJK-Zeichen in Titeln verschieben die Spalten im Text-Export (bekannt, akzeptiert).
+- Fremdwährung gibt es nur beim Eintragen von Ausgaben, nicht bei Wünschen und nicht als freier Umrechner
+  (so vom Nutzer gewählt). Den Test im Emulator mit echtem Netz hat noch niemand gemacht.
 - Bewusst nicht vorhanden: Import, Cloud-Sync, Kategorien.

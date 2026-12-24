@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Kein INTERNET nötig: Links der Wunschliste öffnet der Browser. -->
+    <!-- Nur für die EZB-Wechselkurse beim Eintragen in Fremdwährung. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"

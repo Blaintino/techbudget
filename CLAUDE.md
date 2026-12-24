@@ -28,6 +28,12 @@ Punkte: `docs/UEBERGABE.md`.
 - Übertrag (2026-12-19, Wunsch des Nutzers): `restIn(j) = budgetFuer(j) + uebertragIn(j) − ausgegebenIn(j)`,
   `uebertragIn(j) = restIn(j − 1)` ab `uebertragAb` (Standard 2027), auch negativ. Rekursiv über die Jahre –
   ein geändertes Budget oder eine Ausgabe in einem alten Jahr wirkt sich also auf alle Folgejahre aus.
+- Fremdwährung (2026-12-24): `Waehrung.kt` (rein, getestet) liest `eurofxref-daily.xml` der EZB per Regex;
+  Kurse als Dezimaltext (`"1.0845"` = Einheiten pro 1 €), Umrechnung mit `BigDecimal`, nie `Double`. Kurse
+  liegen zwischengespeichert in `Daten.kurse`, geladen wird höchstens einmal pro Tag (`geladenAm`), nur wenn in
+  der Eintragsmaske eine Fremdwährung gewählt ist (`KursLader`, `HttpURLConnection`, einzige Berechtigung
+  INTERNET). `Ausgabe.betragCent` bleibt Euro; `Ausgabe.fremd` hält Original, Kurs und EZB-Stand und entfällt,
+  wenn der Euro-Betrag von Hand geändert wird. Nur beim Eintragen von Ausgaben, nicht bei Wünschen (so gewünscht).
 - `.github/workflows/build-apk.yml`: signierte Release-APK aus den Repo-Secrets (gleicher Keystore wie die
   anderen Apps), nur auf `main` mit Secrets ein Release `v<run_number>`. Nie auf Debug-Signatur umstellen,
   Keystore nie einchecken oder neu erzeugen.

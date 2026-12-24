@@ -26,6 +26,20 @@ Drei Tabs:
    Liste), Bearbeiten, Nach oben/unten, Löschen. Das Pfeil-Symbol öffnet den
    Link im Browser (fehlendes `https://` wird ergänzt).
 
+### Fremdwährung
+
+In der Eintragsmaske steht neben dem Betrag die Währung (Standard EUR).
+Wählst du z. B. USD, lädt die App die Referenzkurse der EZB
+(`eurofxref-daily.xml`, höchstens einmal am Tag, danach aus dem
+Zwischenspeicher, also auch offline mit dem letzten Stand). Darunter
+steht „≈ 92,21 € · 1 € = 1,0845 USD (EZB 23.12.2026)“. Gespeichert wird
+der Euro-Betrag; der Originalbetrag und der Kurs stehen zur Info in der
+Ausgabenliste, im Bearbeiten-Dialog und im Export. Ändert man den
+Euro-Betrag später von Hand, entfällt die Fremdwährungsangabe. Die
+EZB-Kurse sind Referenzkurse; die Bank oder Kreditkarte rechnet meist
+etwas anders ab, dann einfach den Betrag laut Abrechnung korrigieren.
+Nach dem Eintragen springt die Währung wieder auf EUR.
+
 ### Export
 
 Im Tab **Ausgaben** oben rechts (Download-Symbol):
@@ -59,8 +73,9 @@ dazu, ein überzogenes Jahr kürzt das nächste. Der Budget-Tab zeigt den
 
 ## Daten
 
-Alles liegt lokal in `techbudget.json` im App-Speicher (kein Internet,
-keine Berechtigungen). Android-Backup (`allowBackup`) sichert die Datei
+Alles liegt lokal in `techbudget.json` im App-Speicher. Einzige
+Berechtigung ist Internet, und zwar nur für die EZB-Wechselkurse (siehe
+unten). Android-Backup (`allowBackup`) sichert die Datei
 mit. Eine beschädigte Datei wird nicht überschrieben, sondern als
 `techbudget-defekt-<Zeit>.json` beiseitegelegt.
 
@@ -71,6 +86,9 @@ mit. Eine beschädigte Datei wird nicht überschrieben, sondern als
 - `Daten.kt`: Datenmodell und alle Rechen-/Änderungsfunktionen (rein, ohne
   Android – Unit-Tests in `DatenTest`). Beträge immer in Cent (`Long`).
 - `Betrag.kt`: Eingabe lesen und als „1.234,56 €“ formatieren (`BetragTest`).
+- `Waehrung.kt`: EZB-Datei lesen, umrechnen (`BigDecimal`, kaufmännisch
+  gerundet), Auswahlliste (`WaehrungTest`); `KursLader.kt` lädt per
+  `HttpURLConnection`.
 - `Export.kt`: Text-Export mit Festbreiten-Tabellen (`ExportTest`); Menü
   in `ui/ExportMenue.kt` (`CreateDocument` bzw. `ACTION_SEND`).
 - `Speicher.kt`: hält den Zustand für Compose und schreibt nach jeder

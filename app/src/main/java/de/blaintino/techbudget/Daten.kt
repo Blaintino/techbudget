@@ -4,13 +4,17 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
 
-/** Eine getätigte Ausgabe. [datum] als ISO-Datum „2026-12-19“. */
+/**
+ * Eine getätigte Ausgabe. [datum] als ISO-Datum „2026-12-19“. [betragCent] ist
+ * immer in Euro; war der Kauf in Fremdwährung, steht der Originalbetrag in [fremd].
+ */
 @Serializable
 data class Ausgabe(
     val id: Long,
     val titel: String,
     val betragCent: Long,
     val datum: String,
+    val fremd: Fremdbetrag? = null,
 ) {
     val jahr: Int get() = LocalDate.parse(datum).year
 }
@@ -43,6 +47,8 @@ data class Daten(
     val naechsteId: Long = 1,
     /** Erstes Jahr, das den Rest des Vorjahres übernimmt (2026 war das Startjahr). */
     val uebertragAb: Int = 2027,
+    /** Zuletzt geladene EZB-Kurse (Zwischenspeicher für offline). */
+    val kurse: Kurse? = null,
 ) {
     fun budgetFuer(jahr: Int): Long = budgets[jahr] ?: standardBudgetCent
 
@@ -79,13 +85,20 @@ data class Daten(
 
     // --- Änderungen (geben immer einen neuen Zustand zurück) ---
 
-    fun mitAusgabe(titel: String, betragCent: Long, datum: LocalDate): Daten = copy(
-        ausgaben = ausgaben + Ausgabe(naechsteId, titel.trim(), betragCent, datum.toString()),
+    fun mitAusgabe(titel: String, betragCent: Long, datum: LocalDate, fremd: Fremdbetrag? = null): Daten = copy(
+        ausgaben = ausgaben + Ausgabe(naechsteId, titel.trim(), betragCent, datum.toString(), fremd),
         naechsteId = naechsteId + 1,
     )
 
-    fun mitGeaenderterAusgabe(a: Ausgabe): Daten =
-        copy(ausgaben = ausgaben.map { if (it.id == a.id) a.copy(titel = a.titel.trim()) else it })
+    /** Wird der Euro-Betrag von Hand geändert, passt der Fremdbetrag nicht mehr und entfällt. */
+    fun mitGeaenderterAusgabe(a: Ausgabe): Daten = copy(
+        ausgaben = ausgaben.map {
+            if (it.id != a.id) it
+            else a.copy(titel = a.titel.trim(), fremd = if (a.betragCent == it.betragCent) a.fremd else null)
+        },
+    )
+
+    fun mitKursen(k: Kurse): Daten = copy(kurse = k)
 
     fun ohneAusgabe(id: Long): Daten = copy(ausgaben = ausgaben.filterNot { it.id == id })
 
