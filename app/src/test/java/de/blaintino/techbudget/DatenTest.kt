@@ -58,6 +58,23 @@ class DatenTest {
         assertEquals(200_000L, d.restIn(2026))
     }
 
+    @Test fun einzahlungErhoehtDasBudget() {
+        val d = Daten().mitAusgabe("Maus", 5_000, d2026)
+            .mitAusgabe("Geldgeschenk Oma", 10_000, d2026, einzahlung = true)
+        assertEquals(5_000L, d.ausgegebenIn(2026))
+        assertEquals(10_000L, d.eingezahltIn(2026))
+        assertEquals(210_000L, d.verfuegbarIn(2026))
+        assertEquals(205_000L, d.restIn(2026))
+        // geht mit in den Übertrag
+        assertEquals(205_000L, d.uebertragIn(2027))
+    }
+
+    @Test fun alteAusgabeIstKeineEinzahlung() {
+        val d = Daten.ausJson("""{"ausgaben": [{"id": 1, "titel": "A", "betragCent": 100, "datum": "2026-12-01"}]}""")
+        assertEquals(false, d.ausgaben.single().einzahlung)
+        assertEquals(100L, d.ausgegebenIn(2026))
+    }
+
     @Test fun neuesStandardBudgetFriertVergangeneJahreEin() {
         val d = Daten().mitAusgabe("Alt", 1_000, d2025)
         val neu = d.mitBudget(2026, 250_000, alsStandard = true, vorhandeneJahre = d.jahre(2026))

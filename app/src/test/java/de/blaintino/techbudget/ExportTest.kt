@@ -65,6 +65,15 @@ class ExportTest {
         assertTrue(text.contains("Rest               2.500,00 €\n"))
     }
 
+    @Test fun einzahlungImExport() {
+        val d = Daten().mitAusgabe("Maus", 5_000, heute).mitAusgabe("Geschenk", 10_000, heute, einzahlung = true)
+        val text = Export.alsText(d, heute)
+        assertTrue(text.contains("19.12.2026  Geschenk        +100,00 €\n"))
+        assertTrue(text.contains("Summe Ausgaben    50,00 €\n"))
+        assertTrue(text.contains("Eingezahlt    100,00 €\n"))
+        assertTrue(text.contains("Rest        2.050,00 €\n"))
+    }
+
     @Test fun leer() {
         val text = Export.alsText(Daten(), heute)
         assertTrue(text.contains("Ausgaben 2026\n=============\n\n(keine Ausgaben)"))

@@ -36,10 +36,14 @@ object Export {
                             listOf(
                                 LocalDate.parse(it.datum).format(DATUM),
                                 it.titel + (it.fremd?.let { f -> " (${Waehrung.format(f)})" } ?: ""),
-                                Betrag.format(it.betragCent),
+                                it.betragText(),
                             )
                         },
-                        fuss = listOf("", "Summe", Betrag.format(daten.ausgegebenIn(jahr))),
+                        fuss = listOf(
+                            "",
+                            if (liste.any { it.einzahlung }) "Summe Ausgaben" else "Summe",
+                            Betrag.format(daten.ausgegebenIn(jahr)),
+                        ),
                     ),
                 )
             }
@@ -49,6 +53,7 @@ object Export {
                     listOfNotNull(
                         "Budget" to daten.budgetFuer(jahr),
                         daten.uebertragIn(jahr).takeIf { it != 0L }?.let { "Übertrag aus ${jahr - 1}" to it },
+                        daten.eingezahltIn(jahr).takeIf { it != 0L }?.let { "Eingezahlt" to it },
                         "Ausgegeben" to daten.ausgegebenIn(jahr),
                         "Rest" to daten.restIn(jahr),
                     ),

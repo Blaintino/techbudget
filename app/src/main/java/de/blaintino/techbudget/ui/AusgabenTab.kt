@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.blaintino.techbudget.Ausgabe
@@ -91,7 +92,11 @@ fun AusgabenTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
                         },
                         trailingContent = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(Betrag.format(a.betragCent), style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    a.betragText(),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (a.einzahlung) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                                )
                                 IconButton(onClick = { loeschen(a) }) {
                                     Icon(Icons.Filled.Delete, contentDescription = "Löschen")
                                 }
@@ -141,10 +146,10 @@ private fun AusgabeDialog(
     }
     AlertDialog(
         onDismissRequest = schliessen,
-        title = { Text("Ausgabe bearbeiten") },
+        title = { Text(if (ausgabe.einzahlung) "Einzahlung bearbeiten" else "Ausgabe bearbeiten") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TitelFeld(titel, { titel = it })
+                TitelFeld(titel, { titel = it }, label = if (ausgabe.einzahlung) "Wofür / von wem" else "Artikel")
                 BetragFeld(betrag, { betrag = it }, fertig = speichernWennBereit)
                 DatumFeld(LocalDate.parse(datumIso), { datumIso = it.toString() })
                 ausgabe.fremd?.let { f ->

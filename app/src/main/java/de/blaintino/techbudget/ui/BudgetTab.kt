@@ -27,6 +27,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +61,7 @@ fun BudgetTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
     val jahr = heute().year
     val budget = daten.budgetFuer(jahr)
     val uebertrag = daten.uebertragIn(jahr)
+    val eingezahlt = daten.eingezahltIn(jahr)
     val verfuegbar = daten.verfuegbarIn(jahr)
     val ausgegeben = daten.ausgegebenIn(jahr)
     val rest = daten.restIn(jahr)
@@ -102,10 +107,16 @@ fun BudgetTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
                     "${Betrag.format(ausgegeben)} von ${Betrag.format(verfuegbar)} ausgegeben",
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                if (uebertrag != 0L) {
+                if (uebertrag != 0L || eingezahlt != 0L) {
                     Text(
-                        "Budget ${Betrag.format(budget)} " + (if (uebertrag > 0) "+ " else "− ") +
-                            "Übertrag aus ${jahr - 1} ${Betrag.format(kotlin.math.abs(uebertrag))}",
+                        buildString {
+                            append("Budget ${Betrag.format(budget)}")
+                            if (uebertrag != 0L) append(
+                                (if (uebertrag > 0) " + " else " − ") +
+                                    "Übertrag aus ${jahr - 1} ${Betrag.format(kotlin.math.abs(uebertrag))}",
+                            )
+                            if (eingezahlt != 0L) append(" + Einzahlungen ${Betrag.format(eingezahlt)}")
+                        },
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -116,11 +127,12 @@ fun BudgetTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
         Eintragsmaske(
             kurse = daten.kurse,
             kurseGeladen = { k -> speicher.aendern { it.mitKursen(k) } },
-        ) { titel, cent, datum, fremd ->
-            speicher.aendern { it.mitAusgabe(titel, cent, datum, fremd) }
+        ) { titel, cent, datum, fremd, einzahlung ->
+            speicher.aendern { it.mitAusgabe(titel, cent, datum, fremd, einzahlung) }
             val neu = speicher.daten.ausgaben.last()
             val info = if (fremd != null) " (${Betrag.format(cent)})" else ""
-            melden("„${neu.titel}“ eingetragen$info") { speicher.aendern { it.ohneAusgabe(neu.id) } }
+            val was = if (einzahlung) "eingezahlt" else "eingetragen"
+            melden("„${neu.titel}“ $was$info") { speicher.aendern { it.ohneAusgabe(neu.id) } }
         }
 
         // --- Zuletzt ---
@@ -139,7 +151,10 @@ fun BudgetTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Text(Betrag.format(a.betragCent))
+                        Text(
+                            a.betragText(),
+                            color = if (a.einzahlung) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                        )
                     }
                 }
             }
@@ -168,8 +183,9 @@ fun BudgetTab(speicher: Speicher, melden: Melden, modifier: Modifier) {
 private fun Eintragsmaske(
     kurse: Kurse?,
     kurseGeladen: (Kurse) -> Unit,
-    eintragen: (String, Long, LocalDate, Fremdbetrag?) -> Unit,
+    eintragen: (String, Long, LocalDate, Fremdbetrag?, Boolean) -> Unit,
 ) {
+    var einzahlung by rememberSaveable { mutableStateOf(false) }
     var titel by rememberSaveable { mutableStateOf("") }
     var betrag by rememberSaveable { mutableStateOf("") }
     var datumIso by rememberSaveable { mutableStateOf(heute().toString()) }
@@ -208,18 +224,27 @@ private fun Eintragsmaske(
         if (!bereit) return
         val fremd = if (fremdEingabe && kurs != null && kurse != null)
             Fremdbetrag(eingabeCent!!, waehrung, kurs, kurse.stand) else null
-        eintragen(titel, cent!!, LocalDate.parse(datumIso), fremd)
+        eintragen(titel, cent!!, LocalDate.parse(datumIso), fremd, einzahlung)
         titel = ""
         betrag = ""
         datumIso = heute().toString()
         waehrung = "EUR"
+        einzahlung = false
         fokus.clearFocus()
     }
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Neue Ausgabe", style = MaterialTheme.typography.titleMedium)
-            TitelFeld(titel, { titel = it })
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                listOf("Ausgabe" to false, "Einzahlung" to true).forEachIndexed { i, (text, wert) ->
+                    SegmentedButton(
+                        selected = einzahlung == wert,
+                        onClick = { einzahlung = wert },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = 2),
+                    ) { Text(text) }
+                }
+            }
+            TitelFeld(titel, { titel = it }, label = if (einzahlung) "Wofür / von wem" else "Artikel")
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BetragFeld(
                     betrag, { betrag = it }, fertig = ::absenden,
