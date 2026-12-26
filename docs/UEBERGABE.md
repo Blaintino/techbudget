@@ -22,7 +22,8 @@ Oberfläche, Commits und Doku sind auf Deutsch.
 | Export als .txt (Dateiauswahl) bzw. Teilen als Text | fertig | vor v6 |
 | Wunschliste: Checkbox „eingeplant“, Karte heißt „Geplanter Rest“ | fertig, **nicht im Emulator getestet** | v6 |
 | Übertrag des Vorjahresrests ins neue Jahr (ab 2027, auch negativ) | fertig, **nicht im Emulator getestet** | v8 |
-| Fremdwährung beim Eintragen (EZB-Kurse, Umrechnung in €) | fertig, **nicht im Emulator getestet** | siehe Git-Log |
+| Fremdwährung beim Eintragen (EZB-Kurse, Umrechnung in €) | fertig, **nicht im Emulator getestet** | v11 |
+| Einzahlungen (z. B. Geldgeschenke), Schalter in der Eintragsmaske | fertig, **nicht im Emulator getestet** | siehe Git-Log |
 
 Die Releases v6 und v8 sind per Unit-Tests und CI-Build (Tests, Lint, signierte APK) geprüft,
 aber nicht auf einem Gerät oder Emulator angeschaut. Die Lücken bei den Release-Nummern
@@ -64,7 +65,7 @@ app/src/main/java/de/blaintino/techbudget/
   ui/BudgetTab.kt, AusgabenTab.kt, WunschlisteTab.kt, ExportMenue.kt
   ui/Gemeinsam.kt gemeinsame Felder (TitelFeld mit Autofokus-Verzögerung, BetragFeld, DatumFeld)
 app/src/test/java/de/blaintino/techbudget/
-  DatenTest.kt, BetragTest.kt, ExportTest.kt, WaehrungTest.kt   (56 Tests)
+  DatenTest.kt, BetragTest.kt, ExportTest.kt, WaehrungTest.kt   (59 Tests)
 ```
 
 Grundsatz: Logik gehört in `Daten.kt`, `Betrag.kt` und `Export.kt` und bekommt dort Tests.

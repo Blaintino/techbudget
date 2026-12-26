@@ -6,7 +6,9 @@ import java.time.LocalDate
 
 /**
  * Eine getätigte Ausgabe. [datum] als ISO-Datum „2026-12-19“. [betragCent] ist
- * immer in Euro; war der Kauf in Fremdwährung, steht der Originalbetrag in [fremd].
+ * immer in Euro (positiv); war der Kauf in Fremdwährung, steht der Originalbetrag
+ * in [fremd]. Mit [einzahlung] ist es Geld, das ins Budget kommt (z. B. ein
+ * Geldgeschenk) – es erhöht das Verfügbare des Jahres statt es zu verringern.
  */
 @Serializable
 data class Ausgabe(
@@ -15,8 +17,12 @@ data class Ausgabe(
     val betragCent: Long,
     val datum: String,
     val fremd: Fremdbetrag? = null,
+    val einzahlung: Boolean = false,
 ) {
     val jahr: Int get() = LocalDate.parse(datum).year
+
+    /** „50,00 €“ bzw. „+100,00 €“ für Einzahlungen. */
+    fun betragText(): String = (if (einzahlung) "+" else "") + Betrag.format(betragCent)
 }
 
 /**
@@ -52,7 +58,11 @@ data class Daten(
 ) {
     fun budgetFuer(jahr: Int): Long = budgets[jahr] ?: standardBudgetCent
 
-    fun ausgegebenIn(jahr: Int): Long = ausgaben.filter { it.jahr == jahr }.sumOf { it.betragCent }
+    fun ausgegebenIn(jahr: Int): Long =
+        ausgaben.filter { it.jahr == jahr && !it.einzahlung }.sumOf { it.betragCent }
+
+    fun eingezahltIn(jahr: Int): Long =
+        ausgaben.filter { it.jahr == jahr && it.einzahlung }.sumOf { it.betragCent }
 
     /**
      * Rest des Vorjahres, der in [jahr] mitgenommen wird – auch negativ, ein
@@ -60,8 +70,8 @@ data class Daten(
      */
     fun uebertragIn(jahr: Int): Long = if (jahr >= uebertragAb) restIn(jahr - 1) else 0
 
-    /** Budget des Jahres plus Übertrag aus dem Vorjahr. */
-    fun verfuegbarIn(jahr: Int): Long = budgetFuer(jahr) + uebertragIn(jahr)
+    /** Budget des Jahres plus Übertrag aus dem Vorjahr plus Einzahlungen. */
+    fun verfuegbarIn(jahr: Int): Long = budgetFuer(jahr) + uebertragIn(jahr) + eingezahltIn(jahr)
 
     fun restIn(jahr: Int): Long = verfuegbarIn(jahr) - ausgegebenIn(jahr)
 
@@ -85,8 +95,14 @@ data class Daten(
 
     // --- Änderungen (geben immer einen neuen Zustand zurück) ---
 
-    fun mitAusgabe(titel: String, betragCent: Long, datum: LocalDate, fremd: Fremdbetrag? = null): Daten = copy(
-        ausgaben = ausgaben + Ausgabe(naechsteId, titel.trim(), betragCent, datum.toString(), fremd),
+    fun mitAusgabe(
+        titel: String,
+        betragCent: Long,
+        datum: LocalDate,
+        fremd: Fremdbetrag? = null,
+        einzahlung: Boolean = false,
+    ): Daten = copy(
+        ausgaben = ausgaben + Ausgabe(naechsteId, titel.trim(), betragCent, datum.toString(), fremd, einzahlung),
         naechsteId = naechsteId + 1,
     )
 

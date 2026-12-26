@@ -34,6 +34,10 @@ Punkte: `docs/UEBERGABE.md`.
   der Eintragsmaske eine Fremdwährung gewählt ist (`KursLader`, `HttpURLConnection`, einzige Berechtigung
   INTERNET). `Ausgabe.betragCent` bleibt Euro; `Ausgabe.fremd` hält Original, Kurs und EZB-Stand und entfällt,
   wenn der Euro-Betrag von Hand geändert wird. Nur beim Eintragen von Ausgaben, nicht bei Wünschen (so gewünscht).
+- Einzahlungen (2026-12-26): `Ausgabe.einzahlung = true` (Standard `false`), damit Liste, Bearbeiten,
+  Rückgängig, Fremdwährung und Export ohne zweite Liste funktionieren. `betragCent` bleibt positiv.
+  `ausgegebenIn` zählt nur echte Ausgaben, `eingezahltIn` die Einzahlungen; `verfuegbarIn` = Budget +
+  Übertrag + Einzahlungen. Wer `ausgaben` direkt summiert, muss `einzahlung` beachten.
 - `.github/workflows/build-apk.yml`: signierte Release-APK aus den Repo-Secrets (gleicher Keystore wie die
   anderen Apps), nur auf `main` mit Secrets ein Release `v<run_number>`. Nie auf Debug-Signatur umstellen,
   Keystore nie einchecken oder neu erzeugen.

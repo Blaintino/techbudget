@@ -10,8 +10,8 @@ Play Store), Installation per Obtainium.
 Drei Tabs:
 
 1. **Budget** – verfügbarer Rest im laufenden Jahr (groß), Fortschritts­balken,
-   darunter die Eintragungsmaske (Artikel, Betrag, Datum – Datum ist
-   „heute“ vorbelegt). „Eintragen“ oder Enter im Betragsfeld speichert;
+   darunter die Eintragungsmaske (oben *Ausgabe* oder *Einzahlung*, dann
+   Artikel, Betrag, Datum – Datum ist „heute“ vorbelegt). „Eintragen“ oder Enter im Betragsfeld speichert;
    die Meldung unten bietet „Rückgängig“. Das Stift-Symbol ändert das Budget.
 2. **Ausgaben** – alle Ausgaben nach Jahr gruppiert (mit Summe und Rest je
    Jahr). Antippen öffnet Bearbeiten (Artikel, Betrag, Datum, Löschen), der
@@ -25,6 +25,15 @@ Drei Tabs:
    Menü (⋮): *Gekauft – als Ausgabe eintragen* (heute, verschwindet von der
    Liste), Bearbeiten, Nach oben/unten, Löschen. Das Pfeil-Symbol öffnet den
    Link im Browser (fehlendes `https://` wird ergänzt).
+
+### Einzahlungen
+
+Über den Schalter *Einzahlung* in der Eintragsmaske trägst du Geld ein, das
+ins Budget kommt, z. B. ein Geldgeschenk. Es erhöht das Verfügbare des
+Jahres, in dem es eingetragen ist, und geht damit auch in den Übertrag
+ins nächste Jahr ein. In den Listen steht es mit „+“ und farbig; unter
+dem Balken im Budget-Tab steht dann „Budget … + Einzahlungen …“.
+Bearbeiten, Löschen und Fremdwährung funktionieren wie bei Ausgaben.
 
 ### Fremdwährung
 
